@@ -13,7 +13,11 @@
       var useProxy = active === 'gemini-proxy';
       async function call(model) {
         var url = useProxy ? 'api/chat' : 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(CF.state.ai.geminiKey);
-        var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(useProxy ? Object.assign({ model: CF.state.ai.model }, body) : body) });
+        var left = (ctx._deadline || (Date.now() + 75000)) - Date.now(); if (left < 3000) throw new Error('the model took too long to respond');
+        var ac = typeof AbortController !== 'undefined' ? new AbortController() : null; var tmr = ac ? setTimeout(function () { ac.abort(); }, Math.min(45000, left)) : null;
+        var r; try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(useProxy ? Object.assign({ model: CF.state.ai.model }, body) : body), signal: ac ? ac.signal : undefined }); }
+        catch (e) { throw new Error(e && e.name === 'AbortError' ? 'the model took too long to respond' : 'network error: ' + (e.message || e)); }
+        finally { if (tmr) clearTimeout(tmr); }
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) { var err = new Error((j.error && (j.error.message || j.error)) || ('HTTP ' + r.status)); err.status = r.status; throw err; }
         return j;
@@ -118,6 +122,7 @@
     ctx._lastProposals = [];
     var provider = { claude: 'claude', 'gemini-proxy': 'gemini', 'gemini-key': 'gemini', offline: 'offline' }[active] || 'offline';
     var res;
+    ctx._deadline = Date.now() + 75000;
     try { res = await analyst.ask(q, provider); } catch (e) { res = { text: 'Sorry, I hit an error: ' + (e.message || e) + '. Try rephrasing.', tools: [], provider: 'offline' }; }
     busy = false;
     var usedProv = res.provider === 'offline' ? 'offline' : active;
