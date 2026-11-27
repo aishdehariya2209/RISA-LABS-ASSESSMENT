@@ -122,6 +122,8 @@
       '5. To act, call propose_task. A task is only saved after the user clicks Confirm; never claim it was created.',
       '6. Be concise: a 1-line answer first, then up to 5 bullets with numbers, then one suggested next step. Use ₹ and Indian digit grouping. Percentages to 1 decimal.',
       '7. For follow-up questions, reuse context from earlier turns (the campaign or metric being discussed).',
+      '8. Number format (Indian English): comma thousands separators and a dot for decimals, e.g. 2,050 attendees, 93.2%, ₹2,74,000, ₹133.66. Never write 2.050, 93,2% or ₹2.74.000.',
+      '9. When comparing rates, name the exact rate and compare like with like: show rate (registered → attended) is different from confirmed → attended.',
       'Definitions: attendee = distinct external person admitted AND verified; show rate = registered attendees / registrations; cost per attendee = net spend / verified attendees.'
     ].join('\n');
   };
