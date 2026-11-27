@@ -555,3 +555,6 @@ table.t td.neg,.neg{color:var(--neg)}
 .sidecol .card-b h4{font-size:13px;font-weight:600;color:var(--ink);margin:16px 0 8px}
 .sharerow > div{min-width:0}
 table.t td.n .sub{white-space:nowrap}
+
+.msg.bot .bd:has(.evi){flex:1 1 auto;width:100%}
+.msg.bot .bd .evi .chart{width:100%}

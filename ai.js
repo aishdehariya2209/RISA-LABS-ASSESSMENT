@@ -116,7 +116,8 @@
       'Dashboard date (as-of, end of day IST): ' + ctx.getAsOf() + '. Channel filter: ' + (ctx.getFilter() ? ctx.getFilter().join(', ') : 'all') + '. Treat the as-of date as "today"; never use data after it.',
       'RULES:',
       '1. Every number must come from a tool result in this conversation. Never invent or recall numbers. If no tool gives it, say so.',
-      '2. Use the calculate tool for any arithmetic you do on tool numbers (differences, ratios, sums).',
+      '2. Tool results already contain rates, percentages and costs: quote them directly. Use the calculate tool only for new arithmetic the tools do not return (e.g. a difference between two campaigns), and put all calculations in one step.',
+      '2b. Speed matters: request every tool you need in a single step (parallel function calls) instead of one at a time, and answer as soon as you have the numbers.',
       '3. Separate **Evidence** (tool numbers) from **Assumptions/interpretation**. Correlations are not causes.',
       '4. If the data cannot answer (e.g. demographics, reasons for no-show, revenue, venue capacity, future actuals), say "The data can\'t answer that" briefly, say what it does contain (data_dictionary), and offer the closest answerable question.',
       '5. To act, call propose_task. A task is only saved after the user clicks Confirm; never claim it was created.',
@@ -156,7 +157,7 @@
       var contents = history.slice(-10).map(function (h) { return { role: h.role === 'user' ? 'user' : 'model', parts: [{ text: h.text }] }; });
       while (contents.length && contents[0].role !== 'user') contents.shift();
       contents.push({ role: 'user', parts: [{ text: question }] });
-      for (var step = 0; step < 8; step++) {
+      for (var step = 0; step < 6; step++) {
         var body = { systemInstruction: { parts: [{ text: A.systemPrompt(ctx) }] }, contents: contents, tools: [{ functionDeclarations: decl }], generationConfig: { temperature: 0.2 } };
         var resp = await ctx.geminiCall(body);
         var cand = resp && resp.candidates && resp.candidates[0]; if (!cand || !cand.content) throw new Error((resp && resp.error && resp.error.message) || 'Empty model response');
@@ -165,7 +166,7 @@
         if (!calls.length) return parts.map(function (p) { return p.text || ''; }).join('').trim();
         contents.push({ role: 'user', parts: calls.map(function (c) { return { functionResponse: { name: c.functionCall.name, response: { result: runTool(T, c.functionCall.name, c.functionCall.args, log) } } }; }) });
       }
-      return 'I stopped after 8 tool steps without a final answer. Please narrow the question.';
+      return 'I stopped after 6 tool steps without a final answer. Please narrow the question.';
     },
     offline: async function (ctx, T, history, question, log, state) { return A.offlineAnswer(ctx, T, question, log, state); }
   };
