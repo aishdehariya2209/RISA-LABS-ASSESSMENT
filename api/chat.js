@@ -3,7 +3,7 @@
 // If a model is busy (429/500/503), unavailable (404) or slow (20 s), the next model is tried; the whole call is capped at 40 s.
 const MAX_BYTES = 400000;
 const FALLBACKS = ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
-const PER_MODEL_MS = 20000, TOTAL_MS = 40000;
+const PER_MODEL_MS = 15000, TOTAL_MS = 30000;
 async function callGemini(model, key, body, ms) {
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent';
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
